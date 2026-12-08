@@ -13,6 +13,10 @@
 
   #stage { position: fixed; inset: 0; background: #000; overflow: hidden; }
   #stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #glow {
+    filter: blur(18px) saturate(1.25) brightness(1.2);
+    opacity: .68; mix-blend-mode: screen; pointer-events: none;
+  }
   #bloom { filter: blur(7px) saturate(1.15); opacity: .8; mix-blend-mode: screen; }
 
   #copy {
@@ -67,6 +71,7 @@
 <div id="stage">
   <canvas id="bg"></canvas>
   <canvas id="bloom"></canvas>
+  <canvas id="glow"></canvas>
   <canvas id="tree"></canvas>
   <div id="copy">
     <div class="script">Merry Christmas</div>
@@ -156,6 +161,8 @@
 
   /* ================= 粒子 ================= */
   var treeCv = document.getElementById('tree');
+  var glowCv = document.getElementById('glow');
+  var glowCtx = glowCv ? glowCv.getContext('2d') : null;
   var gl = null;
   try {
     gl = treeCv.getContext('webgl', { antialias: true, alpha: true, depth: false })
@@ -299,6 +306,19 @@
             Math.random(),
             core ? 0.85 + Math.random() * 0.55 : 1.9 + Math.random() * 1.3,
             2);
+    }
+
+    // 表面闪烁的大亮星
+    var sparkN = Math.round(760 * Math.max(D, 0.8));
+    for (i = 0; i < sparkN; i++) {
+      var hs = Math.pow(Math.random(), 0.75) * 0.99;
+      var ys = TREE_H * hs + 0.03;
+      var rsS = treeRadius(hs, 7.5) * (0.72 + Math.random() * 0.3);
+      var as = Math.random() * TAU;
+      s = dustStart();
+      addPt(Math.cos(as) * rsS, ys, Math.sin(as) * rsS, s[0], s[1], s[2],
+            255, 226 + Math.random() * 24, 244,
+            Math.random(), 2.1 + Math.random() * 1.7, 0);
     }
 
     // 树脚光斑
@@ -459,6 +479,10 @@
 
     treeCv.width = Math.round(w * DPR);
     treeCv.height = Math.round(h * DPR);
+    if (glowCv) {
+      glowCv.width = Math.round(w * 0.5);
+      glowCv.height = Math.round(h * 0.5);
+    }
     bloomCv.width = Math.max(1, Math.round(treeCv.width / bloomDiv));
     bloomCv.height = Math.max(1, Math.round(treeCv.height / bloomDiv));
     pixScale = treeCv.height / VH;
@@ -514,6 +538,10 @@
       gl.uniform1f(U.uAngle, angle);
       gl.uniform1f(U.uTime, time);
       gl.drawArrays(gl.POINTS, 0, count);
+      if (glowCtx) {
+        glowCtx.clearRect(0, 0, glowCv.width, glowCv.height);
+        glowCtx.drawImage(treeCv, 0, 0, glowCv.width, glowCv.height);
+      }
       if (bloomCtx) {
         bloomCtx.clearRect(0, 0, bloomCv.width, bloomCv.height);
         bloomCtx.drawImage(treeCv, 0, 0, bloomCv.width, bloomCv.height);
