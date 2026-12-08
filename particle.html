@@ -13,6 +13,7 @@
 
   #stage { position: fixed; inset: 0; background: #000; overflow: hidden; }
   #stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #bloom { filter: blur(7px) saturate(1.15); opacity: .8; mix-blend-mode: screen; }
 
   #copy {
     position: absolute; right: 4.5%; top: 22%;
@@ -65,6 +66,7 @@
 <body>
 <div id="stage">
   <canvas id="bg"></canvas>
+  <canvas id="bloom"></canvas>
   <canvas id="tree"></canvas>
   <div id="copy">
     <div class="script">Merry Christmas</div>
@@ -437,6 +439,11 @@
 
   if (!prog) document.getElementById('nogl').style.display = 'flex';
 
+  /* ================= 辉光（把树体复制一层模糊放大，做出柔焦光晕） ================= */
+  var bloomCv = document.getElementById('bloom');
+  var bloomCtx = bloomCv.getContext('2d');
+  var bloomDiv = 3;
+
   /* ================= 尺寸 / 取景 ================= */
   var DPR = 1, pixScale = 1, focalNow = 600, portrait = false;
 
@@ -452,6 +459,8 @@
 
     treeCv.width = Math.round(w * DPR);
     treeCv.height = Math.round(h * DPR);
+    bloomCv.width = Math.max(1, Math.round(treeCv.width / bloomDiv));
+    bloomCv.height = Math.max(1, Math.round(treeCv.height / bloomDiv));
     pixScale = treeCv.height / VH;
 
     // 树在屏幕上占的高度比例 / 宽度比例
@@ -505,6 +514,10 @@
       gl.uniform1f(U.uAngle, angle);
       gl.uniform1f(U.uTime, time);
       gl.drawArrays(gl.POINTS, 0, count);
+      if (bloomCtx) {
+        bloomCtx.clearRect(0, 0, bloomCv.width, bloomCv.height);
+        bloomCtx.drawImage(treeCv, 0, 0, bloomCv.width, bloomCv.height);
+      }
     }
 
     requestAnimationFrame(frame);
