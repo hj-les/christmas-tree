@@ -1,11 +1,14 @@
-# 圣诞快乐吖 · 写实夜景圣诞树
+# 圣诞页面合集
 
-单文件网页：写实夜景圣诞树（雪地、暖色灯串、夜空飘雪），横竖两套构图自动切换，配有呼吸式缓推镜头和实时飘雪层。
+- `index.html` → 写实夜景圣诞树（雪地冷杉 · 暖色灯串 · 飘雪）
+- `particle.html` → 粉白粒子圣诞树（3D 粒子缓慢聚拢、心形树顶、右侧 Merry Christmas 文案）
+- `crystal.html` → 早期 WebGL 极光 + 水晶粒子树
 
-- 线上：https://hj-les.github.io/christmas-tree/
-- `crystal.html`：上一版（WebGL 极光 + 水晶粒子树），保留作备选
+线上：
+- https://hj-les.github.io/christmas-tree/
+- https://hj-les.github.io/christmas-tree/particle.html
 
 ## 参数
 
-- `?name=你的名字` 修改署名
-- `?photo=图片地址` 添加悬浮照片（可重复，最多 4 张）
+- `?name=你的名字` 改署名（写实版改第二行，粒子版改 TO: 后面）
+- `?photo=图片地址` 写实版加悬浮照片（可重复，最多 4 张）
