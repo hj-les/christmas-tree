@@ -68,7 +68,7 @@
   <canvas id="tree"></canvas>
   <div id="copy">
     <div class="script">Merry Christmas</div>
-    <div class="to">TO:<span id="nameText">亲爱的你</span></div>
+    <div class="to">TO:<span id="nameText">亲爱的颖宝</span></div>
     <div class="msg">
       <p>圣诞快乐！</p>
       <p>但愿这个冬天，爱与好运同在</p>
@@ -97,7 +97,7 @@
   /* ================= 文案 ================= */
   var qs = new URLSearchParams(location.search);
   var nameText = qs.get('name');
-  if (nameText === null) nameText = '亲爱的你';
+  if (nameText === null) nameText = '亲爱的颖宝';
   document.getElementById('nameText').textContent = nameText;
 
   /* ================= 背景星空 ================= */
@@ -212,11 +212,11 @@
       var d = Math.min(sp, 1 - sp);
       var glow = Math.exp(-Math.pow(d / 0.052, 2));
 
-      var white = Math.random() < 0.16;
+      var white = Math.random() < 0.10;
       var k = Math.pow(Math.random(), 0.7);
       var R = 255;
-      var G = (white ? 247 - k * 12 : 200 - k * 30) + glow * 26;
-      var B = (white ? 250 : 226 - k * 16) + glow * 12;
+      var G = (white ? 246 - k * 10 : 168 - k * 32) + glow * 28;
+      var B = (white ? 250 : 216 - k * 16) + glow * 13;
       G = Math.min(255, G); B = Math.min(255, B);
 
       s = dustStart();
@@ -233,7 +233,7 @@
       var ah = (uh * turns + (Math.random() - 0.5) * 0.055) * TAU;
       s = dustStart();
       addPt(Math.cos(ah) * rh, yh, Math.sin(ah) * rh,
-            s[0], s[1], s[2], 255, 236, 246, Math.random(),
+            s[0], s[1], s[2], 255, 214, 236, Math.random(),
             0.75 + Math.random() * 0.6, 0);
     }
 
@@ -246,7 +246,7 @@
       var ad = Math.random() * TAU;
       s = dustStart();
       addPt(Math.cos(ad) * rd, yd, Math.sin(ad) * rd,
-            s[0], s[1], s[2], 255, 198, 228, Math.random(),
+            s[0], s[1], s[2], 255, 168, 212, Math.random(),
             0.55 + Math.random() * 0.5, 0);
     }
 
@@ -264,7 +264,7 @@
       var edge = rr2 > 0.72;
       s = dustStart();
       addPt(px, heartY + py, 0, s[0], s[1], s[2],
-            edge ? 255 : 255, edge ? 205 : 145, edge ? 230 : 198,
+            edge ? 255 : 255, edge ? 175 : 120, edge ? 222 : 186,
             Math.random(), 0.95 + Math.random() * 0.85, 1);
     }
 
@@ -275,7 +275,7 @@
       var a3 = Math.random() * TAU;
       var px3 = Math.cos(a3) * r3, pz3 = Math.sin(a3) * r3;
       addPt(px3, rand(-0.01, 0.05), pz3, px3, rand(-0.01, 0.05), pz3,
-            255, 200, 230, Math.random(), 0.5 + Math.random() * 0.55, 0);
+            255, 165, 210, Math.random(), 0.5 + Math.random() * 0.55, 0);
     }
   })();
 
@@ -306,9 +306,23 @@
       'varying vec3 vCol;',
       'varying float vAlpha;',
       'void main(){',
-      '  float t = clamp((uTime - 0.45 - aSeed * 1.9) / 2.3, 0.0, 1.0);',
+      '  float t = clamp((uTime - 0.3 - aSeed * 2.2) / 3.2, 0.0, 1.0);',
       '  float e = t * t * (3.0 - 2.0 * t);',
-      '  vec3 p = mix(aStart, aPos, e);',
+      '  vec3 p;',
+      '  if (aBill > 0.5) {',
+      '    p = mix(aStart, aPos, e);',
+      '  } else {',
+      '    float rS = length(aStart.xz);',
+      '    float aS = atan(aStart.z, aStart.x);',
+      '    float rT = length(aPos.xz);',
+      '    float aT = atan(aPos.z, aPos.x);',
+      '    float da = aT - aS;',
+      '    da = mod(da + 3.14159265, 6.28318531) - 3.14159265;',
+      '    float swirl = 3.6 * (1.0 - e) * (1.0 - e);',
+      '    float ang = aS + da * e + swirl;',
+      '    float rad = mix(rS, rT, e);',
+      '    p = vec3(cos(ang) * rad, mix(aStart.y, aPos.y, e), sin(ang) * rad);',
+      '  }',
       '  if (aBill < 0.5) {',
       '    float c = cos(uAngle), s = sin(uAngle);',
       '    p = vec3(p.x * c - p.z * s, p.y, p.x * s + p.z * c);',
@@ -323,7 +337,7 @@
       '  float near = clamp(f / 46.0, 0.55, 1.7);',
       '  gl_PointSize = clamp(aSize * uPix * 1.25 * near, 1.0, 15.0);',
       '  vCol = aCol;',
-      '  vAlpha = (0.32 + 0.68 * tw * tw) * mix(0.25, 1.0, e) * 0.84 * uAlphaK;',
+      '  vAlpha = (0.32 + 0.68 * tw * tw) * mix(0.25, 1.0, e) * 0.95 * uAlphaK;',
       '}'
     ].join('\n');
 
@@ -336,7 +350,9 @@
       '  float r2 = dot(d, d) * 4.0;',
       '  if (r2 > 1.0) discard;',
       '  float a = pow(max(0.0, 1.0 - r2), 1.9) * vAlpha;',
-      '  gl_FragColor = vec4(vCol * a * 1.0, a * 0.33);',
+      '  float lum = dot(vCol, vec3(0.299, 0.587, 0.114));',
+      '  vec3 cc = clamp(mix(vec3(lum), vCol, 1.18), 0.0, 1.0);',
+      '  gl_FragColor = vec4(cc * a * 1.0, a * 0.35);',
       '}'
     ].join('\n');
 
