@@ -1,12 +1,9 @@
-# Christmas Tree v17.6 · 极光水晶圣诞树
+# 圣诞快乐吖 · 写实夜景圣诞树
 
-单文件网页版圣诞树：WebGL 着色器绘制极光夜空，Canvas 2D 绘制雪山雪原，粒子层渲染约 4.6 万点的水晶树 + 树顶星 + 三圈光环，前景为结晶雪花。
+单文件网页：写实夜景圣诞树（雪地、暖色灯串、夜空飘雪），横竖两套构图自动切换，配有呼吸式缓推镜头和实时飘雪层。
 
-文案：圣诞快乐吖 / 颖宝
-
-## 在线预览
-
-开启 GitHub Pages 后访问：`https://<你的用户名>.github.io/christmas-tree/`
+- 线上：https://hj-les.github.io/christmas-tree/
+- `crystal.html`：上一版（WebGL 极光 + 水晶粒子树），保留作备选
 
 ## 参数
 
