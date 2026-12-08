@@ -185,22 +185,27 @@
     function treeRadius(h, tierN) {
       var tier = h * tierN;
       var frac = tier - Math.floor(tier);
-      var skirt = 1 + 0.30 * (1 - frac);
+      // 层与层之间用余弦平滑鼓起（没有台阶），形成树冠一层层的外形
+      var skirt = 1 + 0.21 * Math.pow(1 - frac, 1.45);
       return TREE_R * (0.09 + 0.91 * Math.pow(1 - h, 0.88)) * skirt;
     }
 
     // 树体（灯带亮度直接烘进粒子颜色里，形成缠绕的亮带）
-    var mainN = Math.round(50000 * D);
+    var mainN = Math.round(66000 * D);
     var turns = 4.6;
     for (i = 0; i < mainN; i++) {
       var u = Math.pow(Math.random(), 0.62);
       var h = Math.min(0.995, u * 0.99);
+      // 每层内部往下沉，让层底裙摆更密，层与层之间不露台阶
+      var tRaw = h * 7.5, tBase = Math.floor(tRaw);
+      var fRaw = tRaw - tBase;
+      h = Math.min(0.995, (tBase + Math.pow(fRaw, 0.55)) / 7.5);
       var y = TREE_H * h + 0.03;
 
       var rMax = treeRadius(h, 7.5);
       // 多数点贴近表面，少量深入内部，形成体积感
       var depth = Math.pow(Math.random(), 0.28);
-      var rad = rMax * (0.55 + 0.45 * depth) * (1 + 0.07 * (Math.random() - 0.5));
+      var rad = rMax * (0.66 + 0.34 * depth) * (1 + 0.07 * (Math.random() - 0.5));
 
       var ang = Math.random() * TAU;
       var x = Math.cos(ang) * rad;
@@ -268,19 +273,22 @@
             Math.random(), 0.95 + Math.random() * 0.85, 1);
     }
 
-    // 轮廓描边：沿光滑锥面把剪影点亮（不随树体旋转，始终贴着轮廓）
-    var edgeN = Math.round(7000 * Math.max(D, 0.85));
+    // 轮廓描边：沿分层锥面把剪影点亮（不随树体旋转，始终贴着外轮廓）
+    var edgeN = Math.round(11000 * Math.max(D, 0.85));
     for (i = 0; i < edgeN; i++) {
       var he = Math.pow(Math.random(), 0.92);
+      var tierH = he * 7.5;
+      var fracH = tierH - Math.floor(tierH);
       var ye = TREE_H * he + 0.03;
-      var rs = TREE_R * (0.09 + 0.91 * Math.pow(1 - he, 0.88));   // 不带裙摆的光滑轮廓
+      var rs = treeRadius(he, 7.5);
       var re = rs * (0.955 + Math.pow(Math.random(), 0.7) * 0.075);
       var side = Math.random() < 0.5 ? -1 : 1;
       var ze = (Math.random() - 0.5) * 1.1;
       var core = Math.random() < 0.34;
+      var fadeT = Math.max(0, Math.min(1, (0.90 - fracH) / 0.55));
       var m = (0.60 + 0.60 * (0.5 + 0.5 * Math.sin(he * 41.0 + side * 2.1))
                         * (0.5 + 0.5 * Math.sin(he * 13.0 + 1.3)))
-              * Math.min(1, he / 0.085);
+              * Math.min(1, he / 0.085) * fadeT;
       s = dustStart();
       addPt(side * re, ye + (Math.random() - 0.5) * 0.10, ze, s[0], s[1], s[2],
             255 * m,
@@ -361,7 +369,7 @@
       '  gl_PointSize = clamp(aSize * uPix * 1.25 * near, 1.0, 15.0);',
       '  vCol = aCol;',
       '  float isEdge = step(1.5, aBill);',
-      '  float base = (0.32 + 0.68 * tw * tw) * mix(0.25, 1.0, e) * 1.0 * uAlphaK;',
+      '  float base = (0.32 + 0.68 * tw * tw) * mix(0.25, 1.0, e) * 1.22 * uAlphaK;',
       '  float steady = mix(0.25, 1.0, e) * 0.95 * uAlphaK;',
       '  vAlpha = mix(base, steady * 1.0, isEdge);',
       '}'
@@ -448,7 +456,7 @@
 
     // 树在屏幕上占的高度比例 / 宽度比例
     var kH = portrait ? 0.455 : 0.62;
-    var kW = portrait ? 0.84 : 0.30;
+    var kW = portrait ? 0.76 : 0.30;
     var fH = kH * VH * CAM_DIST / TREE_H;
     var fW = kW * vw * CAM_DIST / (2 * TREE_R);
     focalNow = Math.min(fH, fW);
