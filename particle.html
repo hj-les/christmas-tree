@@ -233,8 +233,8 @@
       var ah = (uh * turns + (Math.random() - 0.5) * 0.055) * TAU;
       s = dustStart();
       addPt(Math.cos(ah) * rh, yh, Math.sin(ah) * rh,
-            s[0], s[1], s[2], 255, 250, 253, Math.random(),
-            0.9 + Math.random() * 0.75, 0);
+            s[0], s[1], s[2], 255, 236, 246, Math.random(),
+            0.75 + Math.random() * 0.6, 0);
     }
 
     // 内部雾粒
@@ -323,7 +323,7 @@
       '  float near = clamp(f / 46.0, 0.55, 1.7);',
       '  gl_PointSize = clamp(aSize * uPix * 1.25 * near, 1.0, 15.0);',
       '  vCol = aCol;',
-      '  vAlpha = (0.32 + 0.68 * tw * tw) * mix(0.25, 1.0, e) * 1.05 * uAlphaK;',
+      '  vAlpha = (0.32 + 0.68 * tw * tw) * mix(0.25, 1.0, e) * 0.84 * uAlphaK;',
       '}'
     ].join('\n');
 
@@ -336,7 +336,7 @@
       '  float r2 = dot(d, d) * 4.0;',
       '  if (r2 > 1.0) discard;',
       '  float a = pow(max(0.0, 1.0 - r2), 1.9) * vAlpha;',
-      '  gl_FragColor = vec4(vCol * a * 1.02, a * 0.36);',
+      '  gl_FragColor = vec4(vCol * a * 1.0, a * 0.33);',
       '}'
     ].join('\n');
 
@@ -423,7 +423,7 @@
       gl.uniform1f(U.uHalfW, vw / 2);
       gl.uniform1f(U.uHalfH, VH / 2);
       gl.uniform1f(U.uPix, pixScale);
-      gl.uniform1f(U.uAlphaK, portrait ? 1.35 : 1.0);
+      gl.uniform1f(U.uAlphaK, portrait ? 1.15 : 0.95);
       gl.uniform1f(U.uOffsetX, portrait ? 0 : -vw * 0.18);
       gl.uniform1f(U.uOffsetY, baseY - VH / 2 - CAM_HEIGHT * focalNow / CAM_DIST);
     }
