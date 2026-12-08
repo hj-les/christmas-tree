@@ -268,13 +268,36 @@
             Math.random(), 0.95 + Math.random() * 0.85, 1);
     }
 
+    // 轮廓描边：沿光滑锥面把剪影点亮（不随树体旋转，始终贴着轮廓）
+    var edgeN = Math.round(7000 * Math.max(D, 0.85));
+    for (i = 0; i < edgeN; i++) {
+      var he = Math.pow(Math.random(), 0.92);
+      var ye = TREE_H * he + 0.03;
+      var rs = TREE_R * (0.09 + 0.91 * Math.pow(1 - he, 0.88));   // 不带裙摆的光滑轮廓
+      var re = rs * (0.955 + Math.pow(Math.random(), 0.7) * 0.075);
+      var side = Math.random() < 0.5 ? -1 : 1;
+      var ze = (Math.random() - 0.5) * 1.1;
+      var core = Math.random() < 0.34;
+      var m = (0.60 + 0.60 * (0.5 + 0.5 * Math.sin(he * 41.0 + side * 2.1))
+                        * (0.5 + 0.5 * Math.sin(he * 13.0 + 1.3)))
+              * Math.min(1, he / 0.085);
+      s = dustStart();
+      addPt(side * re, ye + (Math.random() - 0.5) * 0.10, ze, s[0], s[1], s[2],
+            255 * m,
+            (core ? 162 : 104) * m,
+            (core ? 208 : 176) * m,
+            Math.random(),
+            core ? 0.85 + Math.random() * 0.55 : 1.9 + Math.random() * 1.3,
+            2);
+    }
+
     // 树脚光斑
     var gN = Math.round(2600 * D);
     for (i = 0; i < gN; i++) {
       var r3 = 0.3 + Math.pow(Math.random(), 2.1) * 4.4;
       var a3 = Math.random() * TAU;
       var px3 = Math.cos(a3) * r3, pz3 = Math.sin(a3) * r3;
-      addPt(px3, rand(-0.01, 0.05), pz3, px3, rand(-0.01, 0.05), pz3,
+      addPt(px3, rand(-0.02, 0.26), pz3, px3, rand(-0.02, 0.26), pz3,
             255, 165, 210, Math.random(), 0.5 + Math.random() * 0.55, 0);
     }
   })();
@@ -337,7 +360,10 @@
       '  float near = clamp(f / 46.0, 0.55, 1.7);',
       '  gl_PointSize = clamp(aSize * uPix * 1.25 * near, 1.0, 15.0);',
       '  vCol = aCol;',
-      '  vAlpha = (0.32 + 0.68 * tw * tw) * mix(0.25, 1.0, e) * 0.95 * uAlphaK;',
+      '  float isEdge = step(1.5, aBill);',
+      '  float base = (0.32 + 0.68 * tw * tw) * mix(0.25, 1.0, e) * 1.0 * uAlphaK;',
+      '  float steady = mix(0.25, 1.0, e) * 0.95 * uAlphaK;',
+      '  vAlpha = mix(base, steady * 1.0, isEdge);',
       '}'
     ].join('\n');
 
